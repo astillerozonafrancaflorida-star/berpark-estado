@@ -74,6 +74,7 @@ td{border-bottom:1px solid var(--lin);padding:6px 8px;vertical-align:top}
 td.n{text-align:right;white-space:nowrap}
 tr.pend td{background:var(--ros)}
 .nodoc{color:var(--mut)}
+td.lotok{background:#DDF3E4;color:#14663A;font-weight:600}
 .note{color:var(--mut);font-size:12px;padding:8px 16px 0}
 .uru{border-color:#000;border-width:2px}
 .uru h2{color:var(--ink)}
@@ -107,7 +108,9 @@ let fil='abiertas',q='';
 try{fil=localStorage.getItem('iber_fil')||fil}catch(e){}
 const chips=document.getElementById('chips');
 chips.innerHTML=FIL.map(([k,t])=>`<button class="chip" data-k="${esc(k)}">${esc(t)}</button>`).join('')+'<input id="q" type="search" placeholder="Buscar SO, código o producto" aria-label="Buscar">';
-const docRow=(l)=>{const d=DR[l.c]||{};return COLS.map(([k])=>`<td${d[k]?'':' class="nodoc"'}>${esc(d[k]||'—')}</td>`).join('')};
+const nlot=v=>String(v||'').toUpperCase().replace(/\.PDF$/,'').replace(/[^A-Z0-9]/g,'');
+const lotOk=d=>{const a=nlot(d.deposito),b=nlot(d.an_pdf);return !!(a&&b&&(a===b||(a.length>=4&&b.includes(a))||(b.length>=4&&a.includes(b))))};/* 18/12 Mario: lote depósito = lote análisis → verde */
+const docRow=(l)=>{const d=DR[l.c]||{},ok=lotOk(d);return COLS.map(([k])=>`<td${ok&&(k==='deposito'||k==='an_pdf')?' class="lotok"':(d[k]?'':' class="nodoc"')}>${esc(d[k]||'—')}</td>`).join('')};
 const card=s=>{
   const q0=s.lineas.reduce((a,l)=>a+l.q,0),e=s.lineas.reduce((a,l)=>a+l.ent,0),fa=s.lineas.reduce((a,l)=>a+l.fac,0);
   const facs=[...new Set(s.lineas.flatMap(l=>l.f))];
