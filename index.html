@@ -61,7 +61,7 @@ main{padding:20px 0 40px}
 .sonav .mid{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}.sonav button.act{background:#fff;color:#000;border:1px solid #000}.sonav button.act:hover{background:#000;color:#fff}.sonav button.act.pri{background:#E41C22;color:#fff;border-color:#E41C22}
 td.doc input{width:100%;min-width:90px;font:inherit;font-size:13px;padding:4px 6px;border:1px solid #E41C22;border-radius:6px;background:#FFF8CC}
 .editando td.doc:not(.vacia){background:#f2f2f2;color:#555}.editando td.doc:not(.vacia)::after{content:' 🔒';font-size:10px}
-.gact{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}.gact button{font:inherit;font-size:13px;font-weight:600;background:#fff;color:#000;border:0;border-radius:999px;padding:7px 14px;cursor:pointer}.gact button:hover{background:#E41C22;color:#fff}.gact span{font-size:12px;color:#bbb;align-self:center}
+.gact{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.gact button{font:inherit;font-size:13px;font-weight:600;background:#000;color:#fff;border:0;border-radius:999px;padding:7px 14px;cursor:pointer}.gact button:hover{background:#E41C22;color:#fff}.gact span{font-size:12px;color:var(--mut);align-self:center}
 
 .sonav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 16px 10px}.sonav button{font:inherit;font-size:13px;font-weight:600;background:#000;color:#fff;border:0;border-radius:999px;padding:7px 14px;cursor:pointer}.sonav button:hover{background:#E41C22}.sonav button[disabled]{opacity:.25;cursor:default;background:#000}.sonav span{font-size:12px;color:var(--mut)}
 .so summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;gap:6px}
@@ -115,7 +115,7 @@ let fil='abiertas',q='';
 try{fil=localStorage.getItem('iber_fil')||fil}catch(e){}
 const chips=document.getElementById('chips');
 chips.innerHTML=FIL.map(([k,t])=>`<button class="chip" data-k="${esc(k)}">${esc(t)}</button>`).join('')+'<input id="q" type="search" placeholder="Buscar SO, código o producto" aria-label="Buscar">';
-chips.insertAdjacentHTML('afterend','<div class="gact"><button type="button" id="xlsAll">⬇ Excel de lo que se ve (1 hoja por SO)</button><button type="button" id="upXls">⬆ Subir Excel completado</button><input type="file" id="upFile" accept=".xlsx" hidden><span id="gmsg"></span></div>');
+document.getElementById('grid').insertAdjacentHTML('beforebegin','<div class="gact"><button type="button" id="xlsAll">⬇ Excel de lo que se ve (1 hoja por SO)</button><button type="button" id="upXls">⬆ Subir Excel completado</button><input type="file" id="upFile" accept=".xlsx" hidden><span id="gmsg"></span></div>');
 const nlot=v=>String(v||'').toUpperCase().replace(/\.PDF$/,'').replace(/[^A-Z0-9]/g,'');
 const same=(a,b)=>a===b||(a.length>=4&&b.includes(a))||(b.length>=4&&a.includes(b));
 const lotOk=d=>{const a=nlot(d.deposito),b=nlot(d.an_pdf),c=nlot(d.an_fis);return !!(a&&b&&c&&same(a,b)&&same(a,c)&&same(b,c))};/* 18/12 Mario: depósito = análisis PDF = análisis físico → las 3 en verde */
