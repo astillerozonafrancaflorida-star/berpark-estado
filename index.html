@@ -104,7 +104,7 @@ document.getElementById('gen').textContent='Datos de Odoo al '+D.generado+(D.dri
 const sos=D.sos.filter(s=>!/COMPLEMENTO/i.test(s.ref||'')),/* 18/12 Mario: los complementos de Iber no van en la página */ abiertas=sos.filter(s=>s.estado!=='Facturado');
 const aFac=sos.reduce((a,s)=>a+s.a_fac,0), uruB=D.uru.reduce((a,u)=>a+u.q,0);
 const sinEnt=sos.reduce((a,s)=>a+s.lineas.reduce((b,l)=>b+Math.max(0,l.q-l.ent),0),0);
-document.getElementById('kpis').innerHTML=[[abiertas.length,'órdenes con algo pendiente'],[f0(sinEnt),'botellas sin entregar'],[f0(uruB),'botellas en saldo URU']].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+document.getElementById('kpis').innerHTML=[[abiertas.length,'órdenes con algo pendiente']].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
 const FIL=[['abiertas','Con pendientes'],['Sin entregar','Sin entregar'],['Entregado · sin facturar','Sin facturar'],['Entregado · facturado parcial','Facturado parcial'],['Facturado','Facturadas'],['todas','Todas']];
 let fil='abiertas',q='';
 try{fil=localStorage.getItem('iber_fil')||fil}catch(e){}
