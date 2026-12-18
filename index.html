@@ -112,7 +112,8 @@ const card=s=>{
   const q0=s.lineas.reduce((a,l)=>a+l.q,0),e=s.lineas.reduce((a,l)=>a+l.ent,0),fa=s.lineas.reduce((a,l)=>a+l.fac,0);
   const facs=[...new Set(s.lineas.flatMap(l=>l.f))];
   const pf=q0?Math.min(100,fa/q0*100):0, pe=q0?Math.max(0,Math.min(100,e/q0*100)-pf):0;
-  const rows=s.lineas.map(l=>`<tr class="${l.pend>0||l.ent<l.q?'pend':''}"><td>${esc(l.c)}</td><td>${esc(l.n)}</td><td class="n">${f0(l.q)}</td><td class="n">${f0(l.ent)}</td><td class="n">${f0(l.fac)}</td><td class="n">${l.pend?f0(l.pend):''}</td><td>${esc(l.f.join(', '))}</td>${docRow(l)}</tr>`).join('');
+  const rk=l=>l.fac<=0?2:(l.fac>=l.q?0:1),ls=s.lineas.some(l=>l.fac>0)?[...s.lineas].sort((a,b)=>rk(a)-rk(b)):s.lineas;/* 18/12 Mario: si hay factura, facturados arriba */
+  const rows=ls.map(l=>`<tr class="${l.pend>0||l.ent<l.q?'pend':''}"><td>${esc(l.c)}</td><td>${esc(l.n)}</td><td class="n">${f0(l.q)}</td><td class="n">${f0(l.ent)}</td><td class="n">${f0(l.fac)}</td><td class="n">${l.pend?f0(l.pend):''}</td><td>${esc(l.f.join(', '))}</td>${docRow(l)}</tr>`).join('');
   return `<details class="so" data-e="${esc(s.estado)}" data-t="${esc((s.so+' '+s.ref+' '+s.lineas.map(l=>l.c+' '+l.n).join(' ')).toUpperCase())}">
 <summary><div class="top"><h2>${esc(s.so)}</h2><span class="tag ${T[s.estado]||''}">${esc(s.estado)}</span></div>
 <div class="meta"><span>${fd(s.fecha)}</span>${s.ref?`<span>${esc(s.ref)}</span>`:''}<span>${s.lineas.length} productos</span><span>USD ${f2(s.total)}</span></div>
