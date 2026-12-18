@@ -24,7 +24,7 @@ h1,h2{font-family:"Inter Tight",system-ui,sans-serif;font-weight:600}
 #login[hidden]{display:none!important}
 #login{position:fixed;inset:0;z-index:50;background:#000;display:flex;align-items:center;justify-content:center;padding:20px}
 #login form,.mod .box{background:#fff;color:#111;border-radius:14px;padding:26px 24px;width:min(380px,100%);display:grid;gap:12px}
-#login .logo{color:#000;font-size:30px;text-align:center}#login h2{margin:0;text-align:center;font-size:17px;font-weight:600}
+#login .logo{color:#000;font-size:24px;text-align:center;white-space:nowrap}#login h2{margin:0;text-align:center;font-size:17px;font-weight:600}
 #login label,.mod label{display:grid;gap:4px;font-size:13px;font-weight:600}
 #login input,.mod input[type=text],.mod input[type=password]{font:inherit;font-size:15px;padding:9px 11px;border:1px solid #ccc;border-radius:8px}
 #login button,.mod button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;background:#000;color:#fff}
@@ -50,7 +50,7 @@ header p{margin:0;color:#bbb;font-size:14px}
 .kpi span{font-size:13px;color:#bbb}
 </style>
 <header><div class="wrap">
-<div class="brand"><span class="logo">IBER</span><small>Iberpark · Astillero Zona Franca Florida</small></div>
+<div class="brand"><span class="logo">ASTILLERO - IBER</span><small>Iberpark · Astillero Zona Franca Florida</small></div>
 <h1>Iberpark · estado de pedidos</h1>
 <p id="gen">Datos de Odoo</p>
 <div id="ubar"></div>
@@ -108,7 +108,7 @@ footer{background:#000;color:#bbb;font-size:13px;padding:18px 0;text-align:cente
 <div class="grid" id="grid"></div>
 <p class="note" id="vacio" hidden>Ninguna orden coincide con el filtro.</p>
 </div></main>
-<footer><div class="wrap"><span class="logo" style="font-size:18px">IBER</span><br>Estado de pedidos Iberpark en Astillero · los datos se actualizan desde Odoo</div></footer>
+<footer><div class="wrap"><span class="logo" style="font-size:18px">ASTILLERO - IBER</span><br>Estado de pedidos Iberpark en Astillero · los datos se actualizan desde Odoo</div></footer>
 
 <script>
 window.iniciar=function(D,S){
@@ -225,7 +225,7 @@ leerDX().then(x=>{DX=x;paint()});
 }
 </script>
 
-<div id="login" hidden><form id="lf" autocomplete="on"><span class="logo">IBER</span><h2>Iberpark · estado de pedidos</h2>
+<div id="login" hidden><form id="lf" autocomplete="on"><span class="logo">ASTILLERO - IBER</span><h2>Iberpark · estado de pedidos</h2>
 <label>Usuario<input id="lu" name="username" autocomplete="username" required autocapitalize="none"></label>
 <label>Contraseña<input id="lc" name="password" type="password" autocomplete="current-password" required></label>
 <button type="submit">Entrar</button><p class="err" id="le"></p><a id="lini">¿Primera vez? Crear el administrador</a></form></div>
@@ -244,7 +244,7 @@ async function abrir(k){const e=await (await fetch('data.enc?t='+Date.now(),{cac
 function pedirLogin(msg){$('login').hidden=false;$('le').textContent=msg||'';setTimeout(()=>$('lu').focus(),50)}
 async function arrancar(){const tok=st('iber_tok');if(!tok)return pedirLogin();
   let yo;try{yo=await post('yo',{token:tok})}catch(e){if(e.status===401){st('iber_tok',null);return pedirLogin('Tu sesión venció, entrá de nuevo.')}return pedirLogin('No se pudo conectar: '+e.message)}
-  if(!yo.k){$('login').hidden=false;$('lf').innerHTML='<span class="logo">IBER</span><h2>Hola '+esc(yo.nombre)+'</h2><p>Tu usuario todavía no tiene permiso para ver la página. Pedíselo a Mario.</p><button type="button" id="lsal">Salir</button>';$('lsal').onclick=salir;return}
+  if(!yo.k){$('login').hidden=false;$('lf').innerHTML='<span class="logo">ASTILLERO - IBER</span><h2>Hola '+esc(yo.nombre)+'</h2><p>Tu usuario todavía no tiene permiso para ver la página. Pedíselo a Mario.</p><button type="button" id="lsal">Salir</button>';$('lsal').onclick=salir;return}
   const D=await abrir(yo.k);
   const S={token:tok,usuario:yo.usuario,nombre:yo.nombre,permisos:yo.permisos,puede:p=>yo.permisos.includes(p)||yo.permisos.includes('admin'),
     api:async(r,b)=>{try{return await post(r,{token:tok,...(b||{})})}catch(e){if(e.status===401){st('iber_tok',null);location.reload()}throw e}}};
