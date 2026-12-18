@@ -98,7 +98,7 @@ const T={'Sin entregar':'t-sin','Entrega parcial':'t-sin','Entregado · sin fact
 const COLS=[['estado','Estado'],['cant','Cantidad'],['pallet','Pallet'],['factura','Factura (planilla)'],['deposito','Depósito (lote)'],['an_pdf','Análisis PDF'],['an_fis','Análisis fís.'],['co','CO'],['co_fis','CO fís.'],['do_pdf','DO apostillado PDF'],['do_fis','DO apost. fís.'],['et_dig','Etiqueta digital'],['et_fis','Etiqueta física'],['cdg','CDG'],['etiq','Etiquetas'],['obs','Observaciones']];
 const DR=D.drive||{};
 document.getElementById('gen').textContent='Datos de Odoo al '+D.generado+(D.drive_gen?' · documentación de la planilla del Drive al '+D.drive_gen:'');
-const sos=D.sos, abiertas=sos.filter(s=>s.estado!=='Facturado');
+const sos=D.sos.filter(s=>!/COMPLEMENTO/i.test(s.ref||'')),/* 18/12 Mario: los complementos de Iber no van en la página */ abiertas=sos.filter(s=>s.estado!=='Facturado');
 const aFac=sos.reduce((a,s)=>a+s.a_fac,0), uruB=D.uru.reduce((a,u)=>a+u.q,0);
 const sinEnt=sos.reduce((a,s)=>a+s.lineas.reduce((b,l)=>b+Math.max(0,l.q-l.ent),0),0);
 document.getElementById('kpis').innerHTML=[[abiertas.length,'órdenes con algo pendiente'],['USD '+f0(aFac),'pendiente de facturar'],[f0(sinEnt),'botellas sin entregar'],[f0(uruB),'botellas en saldo URU']].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
