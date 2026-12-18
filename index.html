@@ -16,6 +16,7 @@ h1,h2{font-family:"Inter Tight",system-ui,sans-serif;font-weight:600}
 .logo{font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-weight:400;letter-spacing:.42em;font-size:30px;color:#fff;line-height:1}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
 .scroll{overflow-x:auto}
+.topscroll{overflow-x:auto;overflow-y:hidden;height:16px;margin:0 0 2px}.topscroll>div{height:1px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -125,7 +126,13 @@ const uruCard=()=>`<details class="so uru" data-e="uru" data-t="${esc(('SALDO UR
 <div class="body scroll"><table><thead><tr><th>Código</th><th>Producto</th><th>Cantidad</th><th>Reservado</th></tr></thead><tbody>${D.uru.map(u=>`<tr><td>${esc(u.c)}</td><td>${esc(u.n)}</td><td class="n">${f0(u.q)}</td><td class="n">${f0(u.r)}</td></tr>`).join('')}</tbody></table></div></details>`;
 const grid=document.getElementById('grid');
 grid.innerHTML=uruCard()+sos.map(card).join('');
-grid.addEventListener('toggle',e=>e.target.classList.toggle('open',e.target.open),true);
+const topBar=d=>{for(const b of d.querySelectorAll('.body.scroll')){let t=b.previousElementSibling;
+  if(!t||!t.classList.contains('topscroll')){t=document.createElement('div');t.className='topscroll';t.innerHTML='<div></div>';b.before(t);
+    let lock=false;t.addEventListener('scroll',()=>{if(lock){lock=false;return}lock=true;b.scrollLeft=t.scrollLeft});
+    b.addEventListener('scroll',()=>{if(lock){lock=false;return}lock=true;t.scrollLeft=b.scrollLeft})}
+  t.firstChild.style.width=b.scrollWidth+'px';t.hidden=b.scrollWidth<=b.clientWidth+1}};
+grid.addEventListener('toggle',e=>{e.target.classList.toggle('open',e.target.open);if(e.target.open)requestAnimationFrame(()=>topBar(e.target))},true);
+addEventListener('resize',()=>{for(const d of grid.querySelectorAll('details[open]'))topBar(d)});
 const apply=()=>{let n=0;for(const c of grid.children){const e=c.dataset.e;const okF=e==='uru'?(fil==='abiertas'||fil==='todas'):(fil==='todas'||(fil==='abiertas'?e!=='Facturado':e===fil));const okQ=!q||c.dataset.t.includes(q);c.hidden=!(okF&&okQ);if(!c.hidden)n++}
   for(const b of chips.querySelectorAll('.chip'))b.setAttribute('aria-pressed',b.dataset.k===fil);document.getElementById('vacio').hidden=n>0};
 chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;fil=b.dataset.k;try{localStorage.setItem('iber_fil',fil)}catch(x){}apply()});
