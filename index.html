@@ -167,7 +167,6 @@ chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)retur
 document.getElementById('q').addEventListener('input',e=>{q=e.target.value.trim().toUpperCase();apply()});
 apply();
 addEventListener('claude:export',e=>e.detail.setRows('#grid',sos.flatMap(s=>s.lineas.map(l=>({SO:s.so,Estado:s.estado,Código:l.c,Producto:l.n,Pedido:l.q,Entregado:l.ent,Facturado:l.fac,'A facturar':l.pend,'Factura Odoo':l.f.join(', ')})))));
-}
 
 /* ---- edición de documentación (solo casillas vacías) ---- */
 const gmsg=t=>{const m=document.getElementById('gmsg');if(m)m.textContent=t||''};
@@ -224,6 +223,7 @@ document.getElementById('xlsAll').addEventListener('click',()=>excel(vis().map(c
 document.getElementById('upXls').addEventListener('click',()=>document.getElementById('upFile').click());
 document.getElementById('upFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)subir(f)});
 leerDX().then(x=>{DX=x;paint()});
+}
 </script>
 </body>
 </html>
