@@ -96,7 +96,7 @@ const f0=n=>Number(n||0).toLocaleString('es-UY',{maximumFractionDigits:0});
 const f2=n=>Number(n||0).toLocaleString('es-UY',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fd=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
 const T={'Sin entregar':'t-sin','Entrega parcial':'t-sin','Entregado · sin facturar':'t-ent','Entregado · facturado parcial':'t-par','Facturado':'t-fac'};
-const COLS=[['estado','Estado'],['cant','Cantidad'],['pallet','Pallet'],['factura','Factura (planilla)'],['deposito','Depósito (lote)'],['an_pdf','Análisis PDF'],['an_fis','Análisis fís.'],['co','CO'],['co_fis','CO fís.'],['do_pdf','DO apostillado PDF'],['do_fis','DO apost. fís.'],['et_dig','Etiqueta digital'],['et_fis','Etiqueta física'],['cdg','CDG'],['obs','Observaciones']];
+const COLS=[['pallet','Pallet'],['deposito','Depósito (lote)'],['an_pdf','Análisis PDF'],['an_fis','Análisis fís.'],['co','CO'],['co_fis','CO fís.'],['do_pdf','DO apostillado PDF'],['do_fis','DO apost. fís.'],['et_dig','Etiqueta digital'],['et_fis','Etiqueta física'],['cdg','CDG'],['obs','Observaciones']];
 const DR=D.drive||{};
 document.getElementById('gen').textContent='Datos de Odoo al '+D.generado+(D.drive_gen?' · documentación de la planilla del Drive al '+D.drive_gen:'');
 const sos=D.sos.filter(s=>!/COMPLEMENTO/i.test(s.ref||'')),/* 18/12 Mario: los complementos de Iber no van en la página */ abiertas=sos.filter(s=>s.estado!=='Facturado');
