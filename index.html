@@ -58,6 +58,11 @@ main{padding:20px 0 40px}
 .so{background:var(--card);border:1px solid var(--lin);border-radius:12px;overflow:hidden}
 .so.open{grid-column:1/-1}
 .so{scroll-margin-top:80px}
+.sonav .mid{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}.sonav button.act{background:#fff;color:#000;border:1px solid #000}.sonav button.act:hover{background:#000;color:#fff}.sonav button.act.pri{background:#E41C22;color:#fff;border-color:#E41C22}
+td.doc input{width:100%;min-width:90px;font:inherit;font-size:13px;padding:4px 6px;border:1px solid #E41C22;border-radius:6px;background:#FFF8CC}
+.editando td.doc:not(.vacia){background:#f2f2f2;color:#555}.editando td.doc:not(.vacia)::after{content:' 🔒';font-size:10px}
+.gact{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}.gact button{font:inherit;font-size:13px;font-weight:600;background:#fff;color:#000;border:0;border-radius:999px;padding:7px 14px;cursor:pointer}.gact button:hover{background:#E41C22;color:#fff}.gact span{font-size:12px;color:#bbb;align-self:center}
+
 .sonav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 16px 10px}.sonav button{font:inherit;font-size:13px;font-weight:600;background:#000;color:#fff;border:0;border-radius:999px;padding:7px 14px;cursor:pointer}.sonav button:hover{background:#E41C22}.sonav button[disabled]{opacity:.25;cursor:default;background:#000}.sonav span{font-size:12px;color:var(--mut)}
 .so summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;gap:6px}
 .so summary::-webkit-details-marker{display:none}
@@ -110,17 +115,24 @@ let fil='abiertas',q='';
 try{fil=localStorage.getItem('iber_fil')||fil}catch(e){}
 const chips=document.getElementById('chips');
 chips.innerHTML=FIL.map(([k,t])=>`<button class="chip" data-k="${esc(k)}">${esc(t)}</button>`).join('')+'<input id="q" type="search" placeholder="Buscar SO, código o producto" aria-label="Buscar">';
+chips.insertAdjacentHTML('afterend','<div class="gact"><button type="button" id="xlsAll">⬇ Excel de lo que se ve (1 hoja por SO)</button><button type="button" id="upXls">⬆ Subir Excel completado</button><input type="file" id="upFile" accept=".xlsx" hidden><span id="gmsg"></span></div>');
 const nlot=v=>String(v||'').toUpperCase().replace(/\.PDF$/,'').replace(/[^A-Z0-9]/g,'');
 const same=(a,b)=>a===b||(a.length>=4&&b.includes(a))||(b.length>=4&&a.includes(b));
 const lotOk=d=>{const a=nlot(d.deposito),b=nlot(d.an_pdf),c=nlot(d.an_fis);return !!(a&&b&&c&&same(a,b)&&same(a,c)&&same(b,c))};/* 18/12 Mario: depósito = análisis PDF = análisis físico → las 3 en verde */
-const docRow=(l)=>{const d=DR[l.c]||{},ok=lotOk(d);return COLS.map(([k])=>`<td${ok&&(k==='deposito'||k==='an_pdf'||k==='an_fis')?' class="lotok"':(d[k]?'':' class="nodoc"')}>${esc(d[k]||'—')}</td>`).join('')};
+/* 18/12 Mario: documentación editable. Capas: D.docs (cargado por Claude, clave SO|código) > D.drive (por código) > KV del worker (lo que completan en la página). Solo se completan casillas vacías. */
+const API='https://astillero-armado.astillerozonafrancaflorida.workers.dev',KEY='IBER-DOCS-INDEX',FB='https://raw.githubusercontent.com/astillerozonafrancaflorida-star/armados-fotos/main/';
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const DS=D.docs||{};let DX={};
+const getDoc=(so,c,X)=>{const r={};for(const o of [DS[so+'|'+c],DR[c],(X||DX)[so+'|'+c]])if(o)for(const [k] of COLS)if(!r[k]&&o[k]!=null&&String(o[k]).trim())r[k]=String(o[k]).trim();return r};
+const docCells=(d)=>{const ok=lotOk(d);return COLS.map(([k])=>`<td data-f="${k}" class="doc${ok&&(k==='deposito'||k==='an_pdf'||k==='an_fis')?' lotok':(d[k]?'':' nodoc')}">${esc(d[k]||'—')}</td>`).join('')};
+const docRow=(l,so)=>docCells(getDoc(so,l.c));
 const card=s=>{
   const q0=s.lineas.reduce((a,l)=>a+l.q,0),e=s.lineas.reduce((a,l)=>a+l.ent,0),fa=s.lineas.reduce((a,l)=>a+l.fac,0);
   const facs=[...new Set(s.lineas.flatMap(l=>l.f))];
   const pf=q0?Math.min(100,fa/q0*100):0, pe=q0?Math.max(0,Math.min(100,e/q0*100)-pf):0;
   const rk=l=>l.fac<=0?2:(l.fac>=l.q?0:1),ls=s.lineas.some(l=>l.fac>0)?[...s.lineas].sort((a,b)=>rk(a)-rk(b)):s.lineas;/* 18/12 Mario: si hay factura, facturados arriba */
-  const rows=ls.map(l=>`<tr class="${l.pend>0||l.ent<l.q?'pend':''}"><td>${esc(l.c)}</td><td>${esc(l.n)}</td><td class="n">${f0(l.q)}</td><td class="n">${f0(l.ent)}</td><td class="n">${f0(l.fac)}</td><td class="n">${l.pend?f0(l.pend):''}</td><td>${esc(l.f.join(', '))}</td>${docRow(l)}</tr>`).join('');
-  return `<details class="so" data-e="${esc(s.estado)}" data-t="${esc((s.so+' '+s.ref+' '+s.lineas.map(l=>l.c+' '+l.n).join(' ')).toUpperCase())}">
+  const rows=ls.map(l=>`<tr data-k="${esc(s.so+'|'+l.c)}" class="${l.pend>0||l.ent<l.q?'pend':''}"><td>${esc(l.c)}</td><td>${esc(l.n)}</td><td class="n">${f0(l.q)}</td><td class="n">${f0(l.ent)}</td><td class="n">${f0(l.fac)}</td><td class="n">${l.pend?f0(l.pend):''}</td><td>${esc(l.f.join(', '))}</td>${docRow(l,s.so)}</tr>`).join('');
+  return `<details class="so" data-so="${esc(s.so)}" data-e="${esc(s.estado)}" data-t="${esc((s.so+' '+s.ref+' '+s.lineas.map(l=>l.c+' '+l.n).join(' ')).toUpperCase())}">
 <summary><div class="top"><h2>${esc(s.so)}</h2><span class="tag ${T[s.estado]||''}">${esc(s.estado)}</span></div>
 <div class="meta"><span>${fd(s.fecha)}</span>${s.ref?`<span>${esc(s.ref)}</span>`:''}<span>${s.lineas.length} productos</span><span>USD ${f2(s.total)}</span></div>
 <div class="prog" title="Facturado / entregado"><i style="width:${pf}%;background:var(--ok)"></i><i style="width:${pe}%;background:var(--bor)"></i></div>
@@ -141,9 +153,12 @@ const topBar=d=>{for(const b of d.querySelectorAll('.body.scroll')){let t=b.prev
   t.firstChild.style.width=b.scrollWidth+'px';t.hidden=b.scrollWidth<=b.clientWidth+1}};
 /* 18/12 Mario: flechas para pasar a la tarjeta anterior / siguiente */
 const vis=()=>[...grid.children].filter(c=>!c.hidden);
-const navBar=d=>{let n=d.querySelector(':scope>.sonav');if(!n){n=document.createElement('div');n.className='sonav';n.innerHTML='<button type="button" data-m="-1">‹ Anterior</button><span></span><button type="button" data-m="1">Siguiente ›</button>';d.querySelector('summary').after(n);
-  n.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const v=vis(),i=v.indexOf(d),t=v[i+ +b.dataset.m];if(!t)return;d.open=false;t.open=true;requestAnimationFrame(()=>t.scrollIntoView({behavior:'smooth',block:'start'}))})}
-  const v=vis(),i=v.indexOf(d);n.children[0].disabled=i<=0;n.children[2].disabled=i<0||i>=v.length-1;n.children[1].textContent=(i+1)+' de '+v.length};
+const navBar=d=>{let n=d.querySelector(':scope>.sonav');if(!n){n=document.createElement('div');n.className='sonav';
+  n.innerHTML='<button type="button" data-m="-1">‹ Anterior</button><span class="mid"><span class="pos"></span><button type="button" class="act" data-a="edit">✏️ Completar</button><button type="button" class="act" data-a="xls">⬇ Excel</button></span><button type="button" data-m="1">Siguiente ›</button>';d.querySelector('summary').after(n);
+  n.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.a==='edit')return editar(d);if(b.dataset.a==='save')return guardarCard(d);if(b.dataset.a==='cancel')return cancelar(d);if(b.dataset.a==='xls')return excel([d.dataset.so]);
+    const v=vis(),i=v.indexOf(d),t=v[i+ +b.dataset.m];if(!t)return;if(d.classList.contains('editando')&&!confirm('Tenés cambios sin guardar en '+d.dataset.so+'. ¿Salir igual?'))return;cancelar(d);d.open=false;t.open=true;requestAnimationFrame(()=>t.scrollIntoView({behavior:'smooth',block:'start'}))})}
+  const v=vis(),i=v.indexOf(d),bs=n.querySelectorAll(':scope>button');bs[0].disabled=i<=0;bs[1].disabled=i<0||i>=v.length-1;n.querySelector('.pos').textContent=(i+1)+' de '+v.length+ultima(d)};
 grid.addEventListener('toggle',e=>{e.target.classList.toggle('open',e.target.open);if(e.target.open){navBar(e.target);requestAnimationFrame(()=>topBar(e.target))}},true);
 addEventListener('resize',()=>{for(const d of grid.querySelectorAll('details[open]'))topBar(d)});
 const apply=()=>{let n=0;for(const c of grid.children){const e=c.dataset.e;const okF=e==='uru'?(fil==='abiertas'||fil==='todas'):(fil==='todas'||(fil==='abiertas'?e!=='Facturado':e===fil));const okQ=!q||c.dataset.t.includes(q);c.hidden=!(okF&&okQ);if(!c.hidden)n++}
@@ -153,6 +168,62 @@ document.getElementById('q').addEventListener('input',e=>{q=e.target.value.trim(
 apply();
 addEventListener('claude:export',e=>e.detail.setRows('#grid',sos.flatMap(s=>s.lineas.map(l=>({SO:s.so,Estado:s.estado,Código:l.c,Producto:l.n,Pedido:l.q,Entregado:l.ent,Facturado:l.fac,'A facturar':l.pend,'Factura Odoo':l.f.join(', ')})))));
 }
+
+/* ---- edición de documentación (solo casillas vacías) ---- */
+const gmsg=t=>{const m=document.getElementById('gmsg');if(m)m.textContent=t||''};
+const pin=()=>{let p=ls('arm_pin');if(!p){p=(prompt('PIN del depósito (se pide una sola vez en este equipo):')||'').trim();if(p)ls('arm_pin',p)}return p};
+const quien=()=>{let q=ls('iber_quien');if(!q){q=(prompt('¿Tu nombre? (queda registrado en lo que completes)')||'').trim();if(q)ls('iber_quien',q)}return q||'sin nombre'};
+const fts=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const ultima=d=>{let b=null;for(const k in DX)if(k.startsWith(d.dataset.so+'|')&&DX[k].ts&&(!b||DX[k].ts>b.ts))b=DX[k];return b?' · completado por '+(b.quien||'?')+' '+fts(b.ts):''};
+const paint=()=>{for(const tr of grid.querySelectorAll('tr[data-k]')){if(tr.closest('.editando'))continue;const [so,c]=tr.dataset.k.split('|'),h=docCells(getDoc(so,c)),t=document.createElement('tbody');t.innerHTML='<tr>'+h+'</tr>';const nu=[...t.firstChild.children];tr.querySelectorAll('td.doc').forEach((td,i)=>td.replaceWith(nu[i]))}
+  for(const d of grid.querySelectorAll('details[open]'))navBar(d)};
+const leerDX=async()=>{let r=null;try{r=await (await fetch(API+'/progreso/'+KEY,{cache:'no-store'})).json()}catch(e){}if(!r){try{r=await (await fetch(FB+'IBER-DOCS/index.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){}}return (r&&r.items)||{}};
+const editar=d=>{if(d.classList.contains('editando'))return;d.classList.add('editando');
+  for(const tr of d.querySelectorAll('tr[data-k]')){const [so,c]=tr.dataset.k.split('|'),g=getDoc(so,c);tr.querySelectorAll('td.doc').forEach(td=>{const f=td.dataset.f;if(!g[f]){td.classList.add('vacia');td.classList.remove('lotok');td.innerHTML='<input type="text" data-f="'+f+'" aria-label="'+esc(f)+'">'}})}
+  const m=d.querySelector('.sonav .mid');m.querySelector('[data-a="edit"]').hidden=true;m.querySelector('[data-a="xls"]').hidden=true;
+  m.insertAdjacentHTML('beforeend','<button type="button" class="act pri" data-a="save">💾 Guardar</button><button type="button" class="act" data-a="cancel">Cancelar</button>');topBar(d)};
+const cancelar=d=>{if(!d.classList.contains('editando'))return;d.classList.remove('editando');d.querySelectorAll('td.vacia').forEach(td=>td.classList.remove('vacia'));
+  d.querySelectorAll('[data-a="save"],[data-a="cancel"]').forEach(b=>b.remove());d.querySelectorAll('[data-a="edit"],[data-a="xls"]').forEach(b=>b.hidden=false);paint();topBar(d)};
+async function guardar(items){const p=pin();if(!p)return null;const who=quien();
+  const it=await leerDX();let n=0,ign=0;const now=Date.now();
+  for(const k in items){const [so,c]=k.split('|'),g=getDoc(so,c,it);for(const f in items[k]){const v=String(items[k][f]??'').trim();if(!v)continue;if(g[f]){if(g[f]!==v)ign++;continue}(it[k]=it[k]||{})[f]=v;it[k].ts=now;it[k].quien=who;n++}}
+  if(!n)return {n,ign};
+  const estado={tipo:'iber-docs',items:it};
+  const r=await fetch(API+'/progreso/'+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:p,estado})});
+  if(r.status===403){ls('arm_pin','');throw new Error('PIN incorrecto')}if(!r.ok)throw new Error('No se pudo guardar ('+r.status+')');
+  try{await fetch(API+'/foto',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin:p,carpeta:'IBER-DOCS',nombre:'index.json',b64:btoa(unescape(encodeURIComponent(JSON.stringify(estado,null,1))))})})}catch(e){}
+  DX=it;return {n,ign}}
+async function guardarCard(d){const items={};d.querySelectorAll('tr[data-k]').forEach(tr=>tr.querySelectorAll('td.doc input').forEach(i=>{if(i.value.trim())(items[tr.dataset.k]=items[tr.dataset.k]||{})[i.dataset.f]=i.value.trim()}));
+  if(!Object.keys(items).length){cancelar(d);return}
+  const b=d.querySelector('[data-a="save"]');b.disabled=true;b.textContent='Guardando…';
+  try{const r=await guardar(items);if(!r){b.disabled=false;b.textContent='💾 Guardar';return}cancelar(d);alert('Listo: '+r.n+' casilla(s) completada(s)'+(r.ign?'. '+r.ign+' ya tenían dato y no se cambiaron.':'.'))}
+  catch(e){alert(e.message);b.disabled=false;b.textContent='💾 Guardar'}}
+/* ---- Excel: bloqueado lo que tiene dato, editable lo vacío ---- */
+const XJS='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+const cargaXJS=()=>window.ExcelJS?Promise.resolve():new Promise((ok,ko)=>{const t=document.createElement('script');t.src=XJS;t.onload=ok;t.onerror=()=>ko(new Error('No se pudo cargar el generador de Excel'));document.head.appendChild(t)});
+const HDR=['SO','Código','Producto','Pedido','Entregado','Facturado',...COLS.map(c=>c[1])];
+async function excel(lista){try{gmsg('Armando Excel…');await cargaXJS();const wb=new ExcelJS.Workbook();
+  for(const so of lista){const s=D.sos.find(x=>x.so===so);if(!s)continue;const ws=wb.addWorksheet(so);
+    ws.columns=HDR.map((h,i)=>({header:h,width:i===2?52:(i<2?10:(i<6?11:16))}));
+    const hr=ws.getRow(1);hr.font={bold:true,color:{argb:'FFFFFFFF'}};hr.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF000000'}};hr.alignment={vertical:'middle',wrapText:true};hr.height=30;
+    for(const l of s.lineas){const g=getDoc(so,l.c),row=ws.addRow([so,l.c,l.n,l.q,l.ent,l.fac,...COLS.map(([k])=>g[k]||'')]);
+      COLS.forEach(([k],i)=>{const c=row.getCell(7+i);if(g[k]){c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEDEDED'}}}else{c.protection={locked:false};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF8CC'}};c.numFmt='@'}})}
+    await ws.protect('iber',{selectLockedCells:true,selectUnlockedCells:true,formatColumns:true,formatRows:true,autoFilter:true,sort:false})}
+  const buf=await wb.xlsx.writeBuffer(),a=document.createElement('a'),hoy=new Date();a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download='Iberpark_documentacion_'+(lista.length===1?lista[0]:lista.length+'_SO')+'_'+String(hoy.getDate()).padStart(2,'0')+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'.xlsx';document.body.appendChild(a);a.click();a.remove();gmsg('')}
+  catch(e){gmsg(e.message)}}
+async function subir(f){try{gmsg('Leyendo Excel…');await cargaXJS();const wb=new ExcelJS.Workbook();await wb.xlsx.load(await f.arrayBuffer());const items={};let filas=0;
+  wb.eachSheet(ws=>{const h={};ws.getRow(1).eachCell((c,i)=>{h[i]=String(c.value||'').trim()});const idx=k=>+Object.keys(h).find(i=>h[i]===k);
+    const iSO=idx('SO'),iC=idx('Código');if(!iSO||!iC)return;
+    ws.eachRow((r,n)=>{if(n===1)return;const so=String(r.getCell(iSO).text||'').trim(),c=String(r.getCell(iC).text||'').trim();if(!so||!c)return;filas++;
+      COLS.forEach(([k,t])=>{const i=idx(t);if(!i)return;const v=String(r.getCell(i).text||'').trim();if(v)(items[so+'|'+c]=items[so+'|'+c]||{})[k]=v})})});
+  if(!filas)throw new Error('El Excel no tiene las columnas SO y Código (usá el que baja de esta página).');
+  const r=await guardar(items);if(!r){gmsg('');return}paint();gmsg('');alert('Excel cargado: '+r.n+' casilla(s) completada(s)'+(r.ign?'. '+r.ign+' ya tenían otro dato y NO se cambiaron.':'.'))}
+  catch(e){gmsg('');alert(e.message)}}
+document.getElementById('xlsAll').addEventListener('click',()=>excel(vis().map(c=>c.dataset.so).filter(Boolean)));
+document.getElementById('upXls').addEventListener('click',()=>document.getElementById('upFile').click());
+document.getElementById('upFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)subir(f)});
+leerDX().then(x=>{DX=x;paint()});
 </script>
 </body>
 </html>
